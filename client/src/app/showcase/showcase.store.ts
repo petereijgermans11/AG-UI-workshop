@@ -1,16 +1,18 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 import {
     parseShowcaseState,
+    type OutfitItem,
+    type OutfitSlot,
     type Product,
     type ShowcaseState,
-    type ViewMode,
 } from '../shared/models/product-state';
 
 const STORAGE_KEY = 'showcase.active';
 
 const EMPTY: ShowcaseState = {
     products: [],
-    viewMode: 'auto',
+    outfit: [],
+    budget: 100,
 };
 
 function load(): ShowcaseState {
@@ -26,9 +28,23 @@ function load(): ShowcaseState {
 export class ShowcaseStore {
     readonly active = signal<ShowcaseState>(load());
     readonly products = computed(() => this.active().products);
-    readonly viewMode = computed(() => this.active().viewMode);
+    readonly outfit = computed(() => this.active().outfit);
+    readonly budget = computed(() => this.active().budget);
     readonly lastToolName = computed(() => this.active().lastToolName ?? '');
     readonly lastQuery = computed(() => this.active().lastQuery ?? '');
+
+    readonly outfitProducts = computed(() => {
+        const byId = new Map(this.products().map((p) => [p.id, p]));
+        return this.outfit()
+            .map((item) => ({ item, product: byId.get(item.productId) }))
+            .filter((row): row is { item: OutfitItem; product: Product } => row.product != null);
+    });
+
+    readonly outfitTotal = computed(() =>
+        this.outfitProducts().reduce((sum, row) => sum + row.product.price, 0)
+    );
+
+    readonly remaining = computed(() => this.budget() - this.outfitTotal());
 
     constructor() {
         effect(() => {
@@ -36,13 +52,27 @@ export class ShowcaseStore {
         });
     }
 
-    /** Merge/replace vanuit AG-UI STATE_SNAPSHOT (Zod-validated). */
     applySnapshot(raw: unknown): void {
         this.active.set(parseShowcaseState(raw));
     }
 
-    setViewMode(mode: ViewMode): void {
-        this.active.update((s) => ({ ...s, viewMode: mode }));
+    setBudget(amount: number): void {
+        this.active.update((s) => ({ ...s, budget: amount }));
+    }
+
+    clearOutfit(): void {
+        this.active.update((s) => ({ ...s, outfit: [] }));
+    }
+
+    pinToOutfit(productId: number, slot?: OutfitSlot): void {
+        this.active.update((s) => {
+            const nextSlot = slot ?? guessClientSlot(s.products.find((p) => p.id === productId));
+            const rest = s.outfit.filter((o) => o.productId !== productId && o.slot !== nextSlot);
+            return {
+                ...s,
+                outfit: [...rest, { productId, slot: nextSlot }],
+            };
+        });
     }
 
     setProducts(products: Product[], meta?: Partial<ShowcaseState>): void {
@@ -52,4 +82,13 @@ export class ShowcaseStore {
             ...meta,
         }));
     }
+}
+
+function guessClientSlot(product: Product | undefined): OutfitSlot {
+    if (!product) return 'acc';
+    const n = product.name.toLowerCase();
+    if (/sneaker|schoen|shoe/.test(n)) return 'shoes';
+    if (/hoodie|sweater|shirt|top|jas/.test(n)) return 'top';
+    if (/broek|pants|short/.test(n)) return 'bottom';
+    return 'acc';
 }

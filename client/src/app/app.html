@@ -1,35 +1,71 @@
 <header>
-    <h1>Productshowcase</h1>
-    <span class="badge">MCP + AG-UI (SSE) + CopilotKit + Azure</span>
+    <h1>Outfit Lab</h1>
+    <span class="badge">AG-UI + A2UI + CopilotKit + MCP</span>
     @if (busy()) {
         <span class="busy" aria-live="polite">Bezig…</span>
     }
 </header>
 
 <main>
-    <section class="showcase" [class.is-busy]="busy()">
+    <section class="lab-desk" [class.is-busy]="busy()">
         @if (busy()) {
-            <div class="busy-overlay">Agent zoekt producten…</div>
+            <div class="busy-overlay">Agent werkt aan je outfit…</div>
         }
-        @switch (component()) {
-            @case (ComponentName.ProductTable) {
-                <app-product-table [products]="items()" />
+
+        <div class="panel budget-panel" [class.over]="remaining() < 0">
+            <h2>Budget</h2>
+            <div class="metrics">
+                <div>
+                    <span>Limiet</span>
+                    <strong>{{ budget() | currency: 'EUR' : 'symbol' : '1.2-2' }}</strong>
+                </div>
+                <div>
+                    <span>Outfit</span>
+                    <strong>{{ outfitTotal() | currency: 'EUR' : 'symbol' : '1.2-2' }}</strong>
+                </div>
+                <div>
+                    <span>Rest</span>
+                    <strong>{{ remaining() | currency: 'EUR' : 'symbol' : '1.2-2' }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Outfit</h2>
+            @if (outfitRows().length === 0) {
+                <p class="hint">Nog leeg — vraag “bouw outfit met product 2”.</p>
+            } @else {
+                <ul class="outfit-list">
+                    @for (row of outfitRows(); track row.item.productId) {
+                        <li>
+                            <img [src]="row.product.imageUrl" [alt]="row.product.name" />
+                            <div>
+                                <strong>{{ row.product.name }}</strong>
+                                <span class="slot">{{ row.item.slot ?? 'acc' }}</span>
+                                <span>{{ row.product.price | currency: row.product.currency : 'symbol' : '1.2-2' }}</span>
+                            </div>
+                        </li>
+                    }
+                </ul>
             }
-            @case (ComponentName.ProductCard) {
-                @if (items().length > 0) {
-                    <div class="grid">
-                        @for (p of items(); track p.id) {
-                            <app-product-card [product]="p" />
-                        }
-                    </div>
-                } @else {
-                    <app-product-card [product]="null" />
-                }
+        </div>
+
+        <div class="panel">
+            <h2>Laatste zoekresultaat</h2>
+            @if (items().length === 0) {
+                <p class="hint">Zoek via chat, bv. “toon warme hoodies onder 60”.</p>
+            } @else {
+                <ul class="product-list">
+                    @for (p of items(); track p.id) {
+                        <li>
+                            <span class="id">#{{ p.id }}</span>
+                            <span class="name">{{ p.name }}</span>
+                            <span class="price">{{ p.price | currency: p.currency : 'symbol' : '1.2-2' }}</span>
+                        </li>
+                    }
+                </ul>
             }
-            @default {
-                <app-product-card [product]="null" />
-            }
-        }
+        </div>
     </section>
 
     <section class="chat">

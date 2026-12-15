@@ -23,8 +23,21 @@ h1 {
     color: #9ad0ff;
 }
 
-.showcase {
+main {
+    display: grid;
+    grid-template-columns: 1fr minmax(320px, 400px);
+    gap: 2rem;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+.lab-desk {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     min-height: 200px;
 
     &.is-busy {
@@ -42,16 +55,100 @@ h1 {
     background: rgba(255, 255, 255, 0.55);
     font-size: 0.95rem;
     color: #333;
+    border-radius: 12px;
 }
 
-main {
+.panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+
+    h2 {
+        margin: 0 0 0.85rem;
+        font-size: 1rem;
+    }
+}
+
+.budget-panel.over {
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+}
+
+.metrics {
     display: grid;
-    grid-template-columns: 1fr minmax(320px, 400px);
-    gap: 2rem;
-    padding: 2rem;
-    max-width: 1400px;
-    margin: 0 auto;
-    align-items: start;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+
+    span {
+        display: block;
+        font-size: 0.75rem;
+        color: #666;
+    }
+
+    strong {
+        font-size: 1.1rem;
+    }
+}
+
+.hint {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.outfit-list,
+.product-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.outfit-list li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 0.75rem;
+    align-items: center;
+
+    img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #e6e8ec;
+    }
+
+    div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .slot {
+        font-size: 0.75rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+}
+
+.product-list li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.9rem;
+
+    .id {
+        color: #888;
+    }
+
+    .name {
+        font-weight: 600;
+    }
 }
 
 .chat {
@@ -84,12 +181,6 @@ main {
         flex-shrink: 0 !important;
         margin-bottom: 16px !important;
     }
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
 }
 
 @media (max-width: 800px) {

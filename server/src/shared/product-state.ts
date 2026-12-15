@@ -13,8 +13,15 @@ export const productSchema = z.object({
 
 export type Product = z.infer<typeof productSchema>;
 
-export const viewModeSchema = z.enum(['auto', 'cards', 'table']);
-export type ViewMode = z.infer<typeof viewModeSchema>;
+export const outfitSlotSchema = z.enum(['top', 'bottom', 'shoes', 'acc']);
+export type OutfitSlot = z.infer<typeof outfitSlotSchema>;
+
+export const outfitItemSchema = z.object({
+    productId: z.number(),
+    slot: outfitSlotSchema.optional(),
+});
+
+export type OutfitItem = z.infer<typeof outfitItemSchema>;
 
 /**
  * Shared AG-UI state (STATE_SNAPSHOT).
@@ -22,9 +29,10 @@ export type ViewMode = z.infer<typeof viewModeSchema>;
  */
 export const showcaseStateSchema = z.object({
     products: z.array(productSchema).default([]),
+    outfit: z.array(outfitItemSchema).default([]),
+    budget: z.number().default(100),
     lastQuery: z.string().optional(),
     lastToolName: z.string().optional(),
-    viewMode: viewModeSchema.default('auto'),
 });
 
 export type ShowcaseState = z.infer<typeof showcaseStateSchema>;
@@ -44,6 +52,14 @@ export function parseShowcaseState(raw: unknown): ShowcaseState {
     const parsed = showcaseStateSchema.safeParse(raw ?? {});
     if (parsed.success) return parsed.data;
     return showcaseStateSchema.parse({ products: [] });
+}
+
+export function guessSlot(product: Product): OutfitSlot {
+    const n = product.name.toLowerCase();
+    if (/sneaker|schoen|shoe/.test(n)) return 'shoes';
+    if (/hoodie|sweater|shirt|top|jas/.test(n)) return 'top';
+    if (/broek|pants|short/.test(n)) return 'bottom';
+    return 'acc';
 }
 
 function safeJson(text: string): unknown {
