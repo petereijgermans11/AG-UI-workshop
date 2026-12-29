@@ -5,6 +5,37 @@ export interface LlmClient {
     client: OpenAI;
     model: string;
     label: string;
+    /** Extra systeemprompt-suffix, bv. `/no_think` om Qwen3-thinking uit te zetten. */
+    promptSuffix: string;
+}
+
+function createOllamaFetch(): typeof fetch {
+    return async (input, init) => {
+        if (!init?.body || typeof init.body !== 'string') {
+            return fetch(input, init);
+        }
+
+        let body: Record<string, unknown>;
+        try {
+            body = JSON.parse(init.body) as Record<string, unknown>;
+        } catch {
+            return fetch(input, init);
+        }
+
+        if (process.env.OLLAMA_THINK !== 'true') {
+            body.think = false;
+        }
+
+        const reasoningEffort = process.env.OLLAMA_REASONING_EFFORT?.trim();
+        if (reasoningEffort) {
+            body.reasoning_effort = reasoningEffort;
+        }
+
+        return fetch(input, {
+            ...init,
+            body: JSON.stringify(body),
+        });
+    };
 }
 
 /**
@@ -25,9 +56,11 @@ export function getLlmClient(): LlmClient | null {
             client: new OpenAI({
                 baseURL: process.env.OLLAMA_BASE_URL?.trim() || 'http://localhost:11434/v1',
                 apiKey: 'ollama', // verplicht veld in de SDK; Ollama negeert het
+                fetch: createOllamaFetch(),
             }),
             model,
             label: `Ollama (${model})`,
+            promptSuffix: process.env.OLLAMA_THINK === 'true' ? '' : '\n/no_think',
         };
     }
 
@@ -42,6 +75,7 @@ export function getLlmClient(): LlmClient | null {
             }),
             model: config.model,
             label: `Azure OpenAI (${config.model})`,
+            promptSuffix: '',
         };
     }
 

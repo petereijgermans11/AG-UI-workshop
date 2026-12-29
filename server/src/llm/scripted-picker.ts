@@ -8,11 +8,16 @@ export interface ScriptedToolPick {
     args: Record<string, unknown>;
     productId?: number;
     maxPrice?: number;
+    /** true = regels zijn zeker genoeg; de LLM wordt overgeslagen (hybride fast path). */
+    confident: boolean;
 }
 
+const SEARCH_PREFIX =
+    /^(?:(?:ik\s+)?(?:wil|zoek|toon|laat\s+zien|geef|kan\s+je|kun\s+je|show|find|please)\b)/;
+
 /**
- * Fallback zonder LLM: kiest intent + optionele MCP-tool via regels.
- * Demo-script: search+price, outfit, compare, budget.
+ * Regels voor bekende intents (demo-script) + fallback zonder LLM.
+ * `confident` bepaalt of de agent de LLM mag overslaan.
  */
 export function pickToolForQuery(query: string): ScriptedToolPick {
     const q = query.toLowerCase().trim();
@@ -20,7 +25,7 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
     const maxPrice = extractMaxPrice(q);
 
     if (/budget|binnen budget/.test(q)) {
-        return { intent: 'budget', tool: null, args: {} };
+        return { intent: 'budget', tool: null, args: {}, confident: true };
     }
 
     if (/vergelijk/.test(q)) {
@@ -29,6 +34,7 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
             tool: productId != null ? 'get_product' : null,
             args: productId != null ? { query: String(productId) } : {},
             productId,
+            confident: productId != null,
         };
     }
 
@@ -38,6 +44,7 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
             tool: productId != null ? 'get_product' : null,
             args: productId != null ? { query: String(productId) } : {},
             productId,
+            confident: productId != null,
         };
     }
 
@@ -47,6 +54,7 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
             tool: 'get_product',
             args: { query: String(productId) },
             productId,
+            confident: true,
         };
     }
 
@@ -57,19 +65,20 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
             tool: 'get_product',
             args: { query: idMatch[1] },
             productId: Number(idMatch[1]),
+            confident: true,
         };
     }
 
     const filler =
-        /^(all|alles|alle|list|show|toon|tonen|everything|collectie|producten|product|de|het|een|the|warme|warm|onder)$/;
+        /^(all|alles|alle|list|show|toon|tonen|zoek|geef|laat|zien|ik|wil|kan|kun|je|please|find|everything|collectie|producten|product|de|het|een|the|warme|warm|onder)$/;
     const tokens = q
-        .replace(/onder\s*\d+/g, ' ')
+        .replace(/onder\s*€?\s*\d+/g, ' ')
         .split(/\W+/)
         .filter(Boolean);
     const meaningful = tokens.filter((t) => !filler.test(t) && !/^\d+$/.test(t));
 
     if (!q || meaningful.length === 0) {
-        return { intent: 'list', tool: 'list_products', args: {}, maxPrice };
+        return { intent: 'list', tool: 'list_products', args: {}, maxPrice, confident: true };
     }
 
     return {
@@ -77,6 +86,7 @@ export function pickToolForQuery(query: string): ScriptedToolPick {
         tool: 'search_products',
         args: { query: meaningful.join(' ') },
         maxPrice,
+        confident: SEARCH_PREFIX.test(q) && meaningful.length <= 4,
     };
 }
 

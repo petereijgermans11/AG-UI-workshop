@@ -1,91 +1,61 @@
-# Outfit Lab — AG-UI + A2UI showcase
+# Solaris — AG-UI + A2UI + Three.js
 
-Chat-stylist voor merch: zoek producten, bouw een outfit, vergelijk items en check je budget. De assistent gebruikt MCP-tools voor data; **A2UI** tekent de UI in de chat; **AG-UI** deelt state met het lab-desk paneel.
+Interactief zonnestelsel voor op het podium: Three.js-universum, glazen A2UI-surface, Web Audio-soundtrack en een zichtbare AG-UI event-strip.
 
-**Stack:** Angular 22 + CopilotKit (client) · Express AG-UI agent + MCP (server) · Postgres/Prisma · optioneel Azure OpenAI / Ollama.
+**Stack:** Angular 22 + Three.js + CopilotKit A2UI-catalogus (client) · Express AG-UI agent (server) · Explorer rules offline · Ollama klaar voor Conductor (fase 4).
 
-## Demo-script
+## Demo-script (Explorer)
 
-1. `toon warme hoodies onder 60` → A2UI **ProductGrid**
-2. `bouw outfit met product 2` → A2UI **OutfitBoard** (+ schoenen-tip)
-3. `vergelijk met product 4` → A2UI **CompareTable**
-4. `check of ik binnen budget blijf` → A2UI **BudgetCard**
+1. Klik **Start de ervaring** (audio-unlock)
+2. Klik **Saturnus** → fly-to + PlanetCard + muziek
+3. Prompt: `maak Saturnus dromerig` → mood + grading
+4. Prompt: `ga naar Jupiter` → scène + events
+5. Toets **P** → conference-modus
+6. Prompt of knop: `laat een eclips zien`
 
-Werkt zonder LLM (`LLM_PROVIDER=none`): scripted intents + deterministische A2UI builders.
+## Architectuur
 
-## Hoe het werkt
+```text
+Input (klik / tekst / stem)
+  → CopilotKit AgentStore + HttpAgent
+  → POST /agui (AG-UI SSE)
+  → STATE_SNAPSHOT / ACTIVITY_SNAPSHOT
+  → SceneStore + copilot-a2ui-surface + event-strip
+  → Three.js / MusicEngine
 
-```mermaid
-sequenceDiagram
-    actor U as Gebruiker
-    participant C as Client
-    participant S as Server (/agui)
-    participant M as MCP (/mcp)
-
-    U->>C: demo-prompt
-    C->>S: POST /agui (bericht + state)
-    S->>M: search/get product
-    M-->>S: producten
-    S-->>C: STATE_SNAPSHOT (products, outfit, budget)
-    S-->>C: ACTIVITY_SNAPSHOT (a2ui-surface)
-    S-->>C: TEXT_MESSAGE_*
-    C->>U: catalog UI in chat + lab desk
+Fallback: server down → lokale ExplorerResolver
 ```
 
-A2UI surfaces komen als:
-
-```ts
-{
-  type: 'ACTIVITY_SNAPSHOT',
-  messageId: 'a2ui-surface-grid', // stabiel per surface-soort
-  activityType: 'a2ui-surface',
-  replace: true,
-  content: { a2ui_operations: [/* createSurface, updateComponents, updateDataModel */] }
-}
-```
-
-Catalog-id (client = server): `outfit-lab://catalog`.
-
-## Shared state
-
-`products` · `outfit[]` (`productId`, `slot`) · `budget` · `lastQuery` · `lastToolName`
-
-Client: `ShowcaseStore` (Zod + `localStorage`). Server: dezelfde shape in `server/src/shared/product-state.ts`.
-
-## Client
-
-| Onderdeel | Rol |
-|---|---|
-| `provideCopilotKit({ selfManagedAgents, a2ui })` | `HttpAgent` → `/agui` + Outfit Lab catalog |
-| `<copilot-chat>` | Chat; A2UI surfaces renderen hier |
-| Lab desk (`app.html`) | Duurzame outfit/budget/zoeklijst uit state |
-| Frontend tools | `set_budget`, `clear_outfit`, `pin_to_outfit` |
-
-## Server
-
-| Onderdeel | Rol |
-|---|---|
-| `POST /agui` | SSE AG-UI events |
-| `agent.ts` | Tools → state → A2UI builder → tekst |
-| `a2ui/*.ts` | Deterministische surfaces |
-| `mcp-tools/` | `list_products`, `search_products`, `get_product` |
-
-Met LLM kiest het model tools; A2UI JSON komt **niet** van het model, maar van dezelfde builders.
+Prompts en planeetklikken lopen via CopilotKit (`injectAgentStore('default')`). Explorer blijft de veilige terugval als `/agui` niet bereikbaar is.
 
 ## Starten
 
 ```bash
-cp .env.example .env
-docker compose up -d --build
+# client
+cd client && npm start          # http://localhost:4201
+
+# server (optioneel voor Explorer)
+cd server && npm run dev        # http://localhost:3001/agui
 ```
 
-- App: http://localhost:4201
-- Health: http://localhost:3001/health
+## Shared scene-state
 
-**Lokaal:** `docker compose up -d postgres elasticsearch`, zet `DATABASE_URL`, daarna in `server/`: `npm run db:migrate && npm run db:seed && npm run dev`, in `client/`: `npm start`.
+`selectedPlanet` · `compare[]` · `timeScale` · `mood` · `palette` · `music{…}` · `camera` · `mode` · `surfaceComponents`
 
-## Aandachtspunten
+Catalog-id: `solaris://catalog`
 
-- Client-URL vast op `http://localhost:3001/agui`; CORS open; geen auth.
-- A2UI activities zijn niet duurzaam over refresh — state wel; surfaces opnieuw via chat.
-- Secrets in `.env` (gitignore); commit alleen `.env.example`.
+## Modes
+
+| Mode | Gedrag |
+|---|---|
+| Explorer ⚡ rules | Deterministische NL/EN intents, ~100 ms, offline |
+| Conductor 🧠 LLM | Stub in fase 1–3; Ollama/Azure volgt in fase 4 |
+
+## Fasering
+
+1. ~~Fundament~~ — scène, state, event-bus
+2. ~~Explorer~~ — resolver, A2UI, muziek
+3. ~~Showmoments~~ — strip, eclipse, attract, conference
+4. Conductor — `render_solar_a2ui`, validatie, fallback
+5. Participatie — audience QR, missies
+6. Polish — golden prompts, performance

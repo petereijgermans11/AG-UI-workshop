@@ -1,9 +1,9 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideCopilotChatLabels, provideCopilotKit } from '@copilotkit/angular';
 import { HttpAgent } from '@ag-ui/client';
-import { outfitCatalog } from './a2ui/outfit-catalog';
+import { solarisCatalog } from './a2ui/solaris-catalog';
 
-const productAgent = new HttpAgent({
+const solarisAgent = new HttpAgent({
     url: 'http://localhost:3001/agui',
 });
 
@@ -12,17 +12,17 @@ export const appConfig: ApplicationConfig = {
         provideBrowserGlobalErrorListeners(),
         provideCopilotKit({
             selfManagedAgents: {
-                default: productAgent,
+                default: solarisAgent,
             },
             a2ui: {
-                catalog: outfitCatalog,
+                catalog: solarisCatalog,
                 includeSchema: false,
             },
         }),
         provideCopilotChatLabels({
             welcomeMessageText:
-                'Outfit Lab — probeer: “toon warme hoodies onder 60”, “bouw outfit met product 2”, “vergelijk met product 4”, “check of ik binnen budget blijf”.',
-            chatInputPlaceholder: 'Zoek, bouw outfit, vergelijk of check budget…',
+                'Solaris — probeer: “ga naar Saturnus”, “maak het dromerig”, “vergelijk Mars en Jupiter”, “laat een eclips zien”.',
+            chatInputPlaceholder: 'Vraag het universum iets…',
         }),
     ],
 };

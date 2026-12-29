@@ -1,10 +1,9 @@
-export const OUTFIT_CATALOG_ID = 'outfit-lab://catalog';
+export const SOLARIS_CATALOG_ID = 'solaris://catalog';
 
 export const A2UI_MESSAGE_IDS = {
-    grid: 'a2ui-surface-grid',
-    outfit: 'a2ui-surface-outfit',
+    planet: 'a2ui-surface-planet',
     compare: 'a2ui-surface-compare',
-    budget: 'a2ui-surface-budget',
+    eclipse: 'a2ui-surface-eclipse',
 } as const;
 
 export type A2uiOperation = {
@@ -26,7 +25,7 @@ export type A2uiOperation = {
 
 export function surfaceOps(
     surfaceId: string,
-    rootComponent: Record<string, unknown>,
+    components: Array<Record<string, unknown>>,
     data: Record<string, unknown> = {}
 ): A2uiOperation[] {
     return [
@@ -34,14 +33,14 @@ export function surfaceOps(
             version: 'v0.9',
             createSurface: {
                 surfaceId,
-                catalogId: OUTFIT_CATALOG_ID,
+                catalogId: SOLARIS_CATALOG_ID,
             },
         },
         {
             version: 'v0.9',
             updateComponents: {
                 surfaceId,
-                components: [rootComponent],
+                components,
             },
         },
         {

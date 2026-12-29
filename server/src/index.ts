@@ -4,57 +4,34 @@ import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
 import cors from 'cors';
 import { EventEncoder } from '@ag-ui/encoder';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp';
 import { getLlmClient } from './llm/llm-client';
-import { createMcpServer } from './mcp';
-import { runProductAgent, type AguiEvent } from './agent';
+import { runSolarisAgent, type AguiEvent } from './agent';
 
-// Lokaal: laad root/.env of server/.env. In Docker injecteert compose de vars.
-const here = fileURLToPath(new URL('.', import.meta.url)); // .../src of .../dist
+const here = fileURLToPath(new URL('.', import.meta.url));
 const serverRoot = resolve(here, '..');
 const repoRoot = resolve(serverRoot, '..');
 loadEnv({ path: resolve(repoRoot, '.env') });
 loadEnv({ path: resolve(serverRoot, '.env') });
 
 const PORT = Number(process.env.PORT ?? 3001);
-const MCP_URL = `http://localhost:${PORT}/mcp`;
 
 const app = express();
 
 app.use(
     cors({
         origin: '*',
-        allowedHeaders: ['Content-Type', 'Accept', 'mcp-session-id', 'mcp-protocol-version'],
-        exposedHeaders: ['mcp-session-id'],
+        allowedHeaders: ['Content-Type', 'Accept'],
     })
 );
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_req, res) => {
-    res.json({ ok: true });
-});
-
-/**
- * MCP endpoint (Streamable HTTP, stateless).
- * Een nieuwe MCP server + transport per request.
- */
-app.all('/mcp', async (req: Request, res: Response) => {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-        sessionIdGenerator: undefined,
-    });
-
-    res.on('close', () => {
-        transport.close();
-        server.close();
-    });
-
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
+    res.json({ ok: true, app: 'solaris' });
 });
 
 /**
  * AG-UI endpoint: POST een RunAgentInput, ontvang een SSE stream van AG-UI events.
+ * Explorer mode is volledig deterministisch; Conductor/LLM volgt in fase 4.
  */
 app.post('/agui', async (req: Request, res: Response) => {
     const encoder = new EventEncoder({ accept: 'text/event-stream' });
@@ -70,7 +47,7 @@ app.post('/agui', async (req: Request, res: Response) => {
     };
 
     try {
-        await runProductAgent({ input: req.body, send, mcpUrl: MCP_URL });
+        await runSolarisAgent({ input: req.body, send });
     } catch (err) {
         send({ type: 'RUN_ERROR', message: String(err) });
     } finally {
@@ -88,13 +65,12 @@ app.use((err: unknown, _req: Request, res: Response, _next: express.NextFunction
 });
 
 app.listen(PORT, () => {
-    console.log(`Server draait op http://localhost:${PORT}`);
-    console.log(`  MCP:    ${MCP_URL}`);
+    console.log(`Solaris server op http://localhost:${PORT}`);
     console.log(`  AG-UI:  http://localhost:${PORT}/agui (SSE)`);
     const llm = getLlmClient();
     console.log(
         llm
-            ? `  LLM:    ${llm.label}`
-            : '  LLM:    not configured, scripted fallback (copy .env.example → .env)'
+            ? `  LLM:    ${llm.label} (Conductor stub — Explorer rules actief)`
+            : '  LLM:    not configured — Explorer rules only'
     );
 });
