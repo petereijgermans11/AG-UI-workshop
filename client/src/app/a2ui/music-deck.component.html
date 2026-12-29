@@ -1,0 +1,32 @@
+<section class="deck">
+    <div class="section-title">
+        <span>MUSIC DECK</span>
+        <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="mood-row">
+        @for (item of moods; track item) {
+            <button [class.active]="store.mood() === item" (click)="actions.setMood(item)">
+                {{ item }}
+            </button>
+        }
+    </div>
+    <div class="slider-line">
+        <span>tempo</span>
+        <input type="range" min="0.5" max="4" step="0.5" [value]="store.timeScale()" (input)="onTempo($event)" />
+        <b>{{ store.timeScale() }}×</b>
+    </div>
+    <div class="slider-line">
+        <span>intensity</span>
+        <div class="meter">
+            <i [style.width.%]="store.music().intensity * 100"></i>
+        </div>
+        <b>{{ store.music().intensity * 10 | number: '1.0-0' }}/10</b>
+    </div>
+    <div class="slider-line">
+        <span>bass</span>
+        <div class="meter">
+            <i [style.width.%]="store.music().bassWeight * 100"></i>
+        </div>
+        <b>{{ store.music().bassWeight * 10 | number: '1.0-0' }}/10</b>
+    </div>
+</section>

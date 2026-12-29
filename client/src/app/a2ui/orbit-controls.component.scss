@@ -1,0 +1,40 @@
+.orbit-controls {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+    padding: 18px 0;
+}
+.section-title {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #9792bd;
+    margin-bottom: 12px;
+}
+.row,
+.quality {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.quality {
+    margin-top: 10px;
+    align-items: center;
+}
+.quality span {
+    font-size: 10px;
+    color: #817c99;
+    margin-right: 4px;
+}
+button {
+    padding: 7px 10px;
+    color: #85809e;
+    background: #ffffff06;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+}
+button.active {
+    color: #d2baff;
+    border-color: #9870dc99;
+    background: #7a4fbd22;
+}

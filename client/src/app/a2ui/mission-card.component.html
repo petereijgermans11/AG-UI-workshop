@@ -1,0 +1,12 @@
+<section class="mission">
+    <span class="section-title">MISSION / 01</span>
+    <strong>{{ store.state().mission.title }}</strong>
+    <p>{{ store.state().mission.description }}</p>
+    <div class="progress">
+        <i [style.width.%]="(store.state().mission.progress / store.state().mission.goal) * 100"></i>
+    </div>
+    <small>
+        {{ store.state().mission.progress }}/{{ store.state().mission.goal }} · score
+        {{ store.state().score }}
+    </small>
+</section>

@@ -4,6 +4,7 @@ import type { AgentSubscriber } from '@ag-ui/client';
 import { operationsFromScene, type A2uiOperation } from '../../a2ui/surface-ops';
 import { PLANET_BY_ID } from '../../data/planets';
 import { IntentResolver } from '../explorer/intent-resolver';
+import { SceneActions } from '../scene/scene-actions';
 import type { PlanetId } from '../scene/scene.model';
 import { SceneStore } from '../scene/scene-store';
 import { AguiEventBus } from './event-bus';
@@ -13,6 +14,7 @@ import type { AguiEventTone } from './event.model';
 export class SolarisAgent {
     private readonly agentStore = injectAgentStore('default');
     private readonly scene = inject(SceneStore);
+    private readonly actions = inject(SceneActions);
     private readonly bus = inject(AguiEventBus);
     private readonly resolver = inject(IntentResolver);
 
@@ -33,19 +35,19 @@ export class SolarisAgent {
     async runPrompt(prompt: string): Promise<void> {
         const input = prompt.trim();
         if (!input) return;
-        this.scene.setAttractMode(false);
+        this.actions.setAttractMode(false);
         await this.runRemote(input, () => this.resolver.resolve(input));
     }
 
     async selectPlanet(id: PlanetId): Promise<void> {
         const planet = PLANET_BY_ID[id];
         if (!planet) return;
-        this.scene.setAttractMode(false);
-        await this.runRemote(`ga naar ${planet.nameNl}`, () => this.scene.selectPlanet(id));
+        this.actions.setAttractMode(false);
+        await this.runRemote(`ga naar ${planet.nameNl}`, () => this.actions.selectPlanet(id));
     }
 
     async triggerEclipse(): Promise<void> {
-        await this.runRemote('laat een eclips zien', () => this.scene.triggerEclipse());
+        await this.runRemote('laat een eclips zien', () => this.actions.triggerEclipse());
     }
 
     refreshLocalSurface(): void {
@@ -112,7 +114,12 @@ export class SolarisAgent {
                     });
                     return;
                 }
-                this.bus.emit(type, this.detailFor(event as Record<string, unknown>), this.toneFor(type), event as Record<string, unknown>);
+                this.bus.emit(
+                    type,
+                    this.detailFor(event as Record<string, unknown>),
+                    this.toneFor(type),
+                    event as Record<string, unknown>
+                );
             },
             onStateSnapshotEvent: ({ event }) => {
                 const snapshot = (event as { snapshot?: Record<string, unknown> }).snapshot;

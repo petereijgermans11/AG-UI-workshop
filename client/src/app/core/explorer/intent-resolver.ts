@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AguiEventBus } from '../agui/event-bus';
 import { findPlanet } from '../../data/planets';
+import { SceneActions } from '../scene/scene-actions';
 import type { Mood, PlanetId } from '../scene/scene.model';
 import { SceneStore } from '../scene/scene-store';
 
@@ -15,6 +16,7 @@ const MOODS: Array<{ mood: Mood; patterns: RegExp[] }> = [
 export class IntentResolver {
     private readonly store = inject(SceneStore);
     private readonly bus = inject(AguiEventBus);
+    private readonly actions = inject(SceneActions);
 
     resolve(raw: string): void {
         const input = raw.trim();
@@ -27,67 +29,67 @@ export class IntentResolver {
         let handled = false;
 
         if (/eclips|eclipse/i.test(input)) {
-            this.store.triggerEclipse();
+            this.actions.triggerEclipse();
             handled = true;
         }
 
         if (/explos|explode|vernietig/i.test(input) && planet) {
-            this.store.selectPlanet(planet.id, { explode: true });
+            this.actions.selectPlanet(planet.id, { explode: true });
             handled = true;
         } else if (planet && /toon|zoom|ga\s+naar|show|go\s+to|select|selecteer/i.test(input)) {
-            this.store.selectPlanet(planet.id);
+            this.actions.selectPlanet(planet.id);
             handled = true;
         } else if (planet && !handled) {
-            this.store.selectPlanet(planet.id);
+            this.actions.selectPlanet(planet.id);
             handled = true;
         }
 
         for (const entry of MOODS) {
             if (entry.patterns.some((p) => p.test(input))) {
-                this.store.setMood(entry.mood);
+                this.actions.setMood(entry.mood);
                 handled = true;
             }
         }
 
         if (/sneller|faster|speed\s*up/i.test(input)) {
-            this.store.setTimeScale(this.store.timeScale() + 0.5);
+            this.actions.setTimeScale(this.store.timeScale() + 0.5);
             handled = true;
         }
         if (/trager|slower|slow\s*down/i.test(input)) {
-            this.store.setTimeScale(this.store.timeScale() - 0.5);
+            this.actions.setTimeScale(this.store.timeScale() - 0.5);
             handled = true;
         }
 
         if (/muziek\s*uit|mute|stil/i.test(input)) {
-            if (!this.store.music().muted) this.store.toggleMute();
+            if (!this.store.music().muted) this.actions.toggleMute();
             handled = true;
         }
         if (/muziek\s*aan|unmute|geluid/i.test(input)) {
-            if (this.store.music().muted) this.store.toggleMute();
+            if (this.store.music().muted) this.actions.toggleMute();
             handled = true;
         }
 
         if (/blauw|blue/i.test(input)) {
-            this.store.setPalette(['#3a6ea5', '#a5c8ff', '#0a1224']);
+            this.actions.setPalette(['#3a6ea5', '#a5c8ff', '#0a1224']);
             handled = true;
         }
         if (/goud|gold|paars|purple/i.test(input)) {
-            this.store.setPalette(['#c6a879', '#d0b2ff', '#1a1530']);
+            this.actions.setPalette(['#c6a879', '#d0b2ff', '#1a1530']);
             handled = true;
         }
 
         const compare = this.parseCompare(input);
         if (compare) {
-            this.store.setCompare(compare);
+            this.actions.setCompare(compare);
             handled = true;
         }
 
         if (/ringen\s*(uit|off)/i.test(input)) {
-            this.store.setOrbitFlags({ showRings: false });
+            this.actions.setOrbitFlags({ showRings: false });
             handled = true;
         }
         if (/ringen\s*(aan|on)|rings/i.test(input)) {
-            this.store.setOrbitFlags({ showRings: true });
+            this.actions.setOrbitFlags({ showRings: true });
             handled = true;
         }
 

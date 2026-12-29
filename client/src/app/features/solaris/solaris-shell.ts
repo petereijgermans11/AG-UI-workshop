@@ -1,14 +1,8 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    HostListener,
-    inject,
-    OnDestroy,
-    OnInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { AguiEventBus } from '../../core/agui/event-bus';
 import { SolarisAgent } from '../../core/agui/solaris-agent';
 import { SceneStore } from '../../core/scene/scene-store';
+import { SceneActions } from '../../core/scene/scene-actions';
 import { A2uiSurface } from './a2ui-surface/a2ui-surface';
 import { EventStrip } from './event-strip/event-strip';
 import { MusicEngine } from './music/music-engine';
@@ -19,102 +13,12 @@ import { UniverseScene } from './universe/universe-scene';
     selector: 'app-solaris-shell',
     imports: [UniverseScene, A2uiSurface, PromptBar, EventStrip],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
-        @if (!store.audioUnlocked()) {
-            <div class="gate">
-                <div class="gate-card">
-                    <p class="kicker">SOLARIS · AG-UI / A2UI LAB</p>
-                    <h1>Start de ervaring</h1>
-                    <p>Één klik ontgrendelt audio, de scène en het zenuwstelsel.</p>
-                    <button type="button" (click)="start()">✦ Begin</button>
-                </div>
-            </div>
-        }
-
-        <div
-            [class]="
-                'solaris-shell mood-' +
-                store.mood() +
-                (store.conference() ? ' conference' : '') +
-                (store.eclipseActive() ? ' eclipse' : '')
-            "
-        >
-            <header class="topbar">
-                <div class="brand">
-                    <span class="brand-mark">✦</span>
-                    <span>SOLARIS</span>
-                    <small>AG-UI / A2UI LAB</small>
-                </div>
-                <div class="mode-switch" role="group" aria-label="Mode">
-                    <button
-                        type="button"
-                        [class.active]="store.mode() === 'explorer'"
-                        (click)="store.setMode('explorer')"
-                    >
-                        Explorer <b>⚡ rules</b>
-                    </button>
-                    <button
-                        type="button"
-                        [class.active]="store.mode() === 'conductor'"
-                        (click)="store.setMode('conductor')"
-                    >
-                        Conductor <b>🧠 LLM</b>
-                    </button>
-                </div>
-                <div class="top-actions">
-                    <button
-                        type="button"
-                        (click)="store.toggleMute()"
-                        [class.active]="!store.music().muted"
-                        aria-label="Toggle audio"
-                    >
-                        {{ store.music().muted ? '○' : '◉' }} <span>audio</span>
-                    </button>
-                    <button
-                        type="button"
-                        (click)="store.toggleConference()"
-                        [class.active]="store.conference()"
-                    >
-                        P <span>stage</span>
-                    </button>
-                    <span class="clock">
-                        {{ store.timeScale() }}×
-                        <small>TIME</small>
-                    </span>
-                </div>
-            </header>
-
-            <main class="stage">
-                <section class="universe" aria-label="Solaris universe">
-                    <app-universe-scene />
-                    <div class="universe-copy">
-                        <span>DEEP SPACE / COPILOTKIT · AG-UI</span>
-                        <h1>Make the<br /><em>universe</em> listen.</h1>
-                        <p>{{ store.narrator() }}</p>
-                    </div>
-                    <div class="legend">
-                        <span><i class="dot live"></i> LIVE SCENE</span>
-                        <span><i class="dot"></i> 8 BODIES</span>
-                        <span>TIME {{ store.timeScale() }}×</span>
-                        @if (store.attractMode()) {
-                            <span>ATTRACT</span>
-                        }
-                    </div>
-                    <div class="mood-veil" aria-hidden="true"></div>
-                </section>
-                <app-a2ui-surface />
-            </main>
-
-            <footer class="bottom">
-                <app-prompt-bar />
-                <app-event-strip />
-            </footer>
-        </div>
-    `,
+    templateUrl: './solaris-shell.html',
     styleUrl: './solaris-shell.scss',
 })
 export class SolarisShell implements OnInit, OnDestroy {
     readonly store = inject(SceneStore);
+    readonly actions = inject(SceneActions);
     private readonly bus = inject(AguiEventBus);
     private readonly music = inject(MusicEngine);
     private readonly agent = inject(SolarisAgent);
@@ -141,7 +45,7 @@ export class SolarisShell implements OnInit, OnDestroy {
     onKey(event: KeyboardEvent): void {
         if (event.key === 'p' || event.key === 'P') {
             if ((event.target as HTMLElement)?.tagName === 'INPUT') return;
-            this.store.toggleConference();
+            this.actions.toggleConference();
         }
         this.bumpIdle();
     }
@@ -153,15 +57,12 @@ export class SolarisShell implements OnInit, OnDestroy {
 
     private bumpIdle(): void {
         this.clearIdle();
-        if (this.store.attractMode()) this.store.setAttractMode(false);
+        if (this.store.attractMode()) this.actions.setAttractMode(false);
         this.idleTimer = setTimeout(() => {
-            this.store.setAttractMode(true);
-            this.store.patch(
-                { narrator: 'Attract-modus: autonome tour door het zonnestelsel.' },
-                'attract'
-            );
+            this.actions.setAttractMode(true);
+            this.store.patch({ narrator: 'Attract-modus: autonome tour door het zonnestelsel.' }, 'attract');
             this.tourTimer = setInterval(() => {
-                this.store.tourNextPlanet();
+                this.actions.tourNextPlanet();
                 this.agent.refreshLocalSurface();
             }, 12000);
         }, 45000);

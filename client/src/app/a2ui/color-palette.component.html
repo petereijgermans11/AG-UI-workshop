@@ -1,0 +1,8 @@
+<section class="palette">
+    <div class="section-title"><span>COLOR PALETTE</span></div>
+    <div class="swatches">
+        @for (color of colors(); track color) {
+            <button type="button" [style.background]="color" [attr.aria-label]="color" (click)="pick(color)"></button>
+        }
+    </div>
+</section>

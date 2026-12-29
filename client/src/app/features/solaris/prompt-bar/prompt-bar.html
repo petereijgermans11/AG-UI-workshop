@@ -1,0 +1,11 @@
+<form class="prompt-bar" (submit)="$event.preventDefault(); submit()">
+    <span class="prompt-icon">✦</span>
+    <input
+        [value]="prompt()"
+        (input)="prompt.set($any($event.target).value)"
+        [placeholder]="store.narrator()"
+        aria-label="Universe prompt"
+    />
+    <button type="button" class="mic" (click)="startVoice()" [attr.aria-pressed]="listening()">🎤</button>
+    <button type="submit">SEND <span>↵</span></button>
+</form>

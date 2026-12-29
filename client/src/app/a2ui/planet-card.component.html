@@ -1,0 +1,28 @@
+<article class="planet-card">
+    <div class="card-kicker">
+        <span>{{ planet().type }}</span>
+        <span class="planet-id">{{ planet().symbol }} 0{{ planet().orbitIndex }}</span>
+    </div>
+    <h2>{{ title() || planet().nameNl }}</h2>
+    <p>{{ planet().descriptionNl }}</p>
+    @if (highlight(); as tip) {
+        <p class="highlight">{{ tip }}</p>
+    }
+    <div class="planet-visual" [style.--planet-color]="planet().color" [style.--planet-accent]="planet().accent">
+        <span>{{ planet().symbol }}</span>
+    </div>
+    <div class="facts">
+        <div>
+            <small>AFSTAND</small>
+            <strong>{{ planet().distance }}</strong>
+        </div>
+        <div>
+            <small>OPPERVLAK</small>
+            <strong>{{ planet().temperature }}</strong>
+        </div>
+    </div>
+    <div class="personality">
+        <span>PERSOONLIJKHEID</span>
+        <b>{{ planet().personality }}</b>
+    </div>
+</article>

@@ -1,0 +1,42 @@
+.prompt-bar {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 4vw;
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+    background: #0b0a1d;
+    margin: 0;
+}
+.prompt-icon {
+    color: #c3a2ff;
+}
+input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #e9e3ff;
+    font: 13px inherit;
+}
+input::placeholder {
+    color: #706c87;
+}
+button {
+    color: #b798ed;
+    background: none;
+    border: 0;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+}
+button span {
+    border: 1px solid #675987;
+    padding: 2px 5px;
+    margin-left: 8px;
+    border-radius: 3px;
+}
+.mic[aria-pressed='true'] {
+    color: #ff94c3;
+}

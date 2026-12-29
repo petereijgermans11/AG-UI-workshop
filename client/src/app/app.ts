@@ -5,6 +5,6 @@ import { SolarisShell } from './features/solaris/solaris-shell';
     selector: 'app-root',
     imports: [SolarisShell],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<app-solaris-shell />`,
+    templateUrl: './app.html',
 })
 export class App {}

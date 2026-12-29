@@ -1,0 +1,14 @@
+<section class="compare">
+    <div class="section-title"><span>PLANET COMPARE</span></div>
+    <div class="cols">
+        @for (p of planets(); track p.id) {
+            <div class="col">
+                <strong>{{ p.nameNl }}</strong>
+                <div class="bar"><i [style.width.%]="p.size * 40" [style.background]="p.color"></i></div>
+                <small>grootte</small>
+                <div class="bar"><i [style.width.%]="p.orbitIndex * 12" [style.background]="p.accent"></i></div>
+                <small>baan</small>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,27 @@
+<section class="orbit-controls">
+    <div class="section-title"><span>ORBIT CONTROLS</span></div>
+    <div class="row">
+        <button
+            [class.active]="store.state().showRings"
+            (click)="actions.setOrbitFlags({ showRings: !store.state().showRings })"
+        >
+            Ringen
+        </button>
+        <button
+            [class.active]="store.state().showMoons"
+            (click)="actions.setOrbitFlags({ showMoons: !store.state().showMoons })"
+        >
+            Manen
+        </button>
+        <button (click)="actions.setTimeScale(store.timeScale() + 0.5)">Sneller</button>
+        <button (click)="actions.setTimeScale(store.timeScale() - 0.5)">Trager</button>
+    </div>
+    <div class="quality">
+        <span>Kwaliteit</span>
+        @for (q of qualities; track q) {
+            <button [class.active]="store.quality() === q" (click)="actions.setQuality(q)">
+                {{ q }}
+            </button>
+        }
+    </div>
+</section>

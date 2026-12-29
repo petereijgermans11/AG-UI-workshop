@@ -1,0 +1,12 @@
+<aside class="surface" aria-label="A2UI surface">
+    <div class="surface-head">
+        <span><i class="pulse"></i> A2UI SURFACE</span>
+        <small>{{ agent.transport() === 'copilotkit' ? 'COPILOTKIT' : 'LOCAL' }}</small>
+    </div>
+    <div class="surface-body hologram">
+        <copilot-a2ui-surface [operations]="agent.operations()" [catalog]="catalog" />
+    </div>
+    <button class="eclipse-button" type="button" (click)="agent.triggerEclipse()">
+        ✦ Trigger eclipse moment <span>↗</span>
+    </button>
+</aside>
