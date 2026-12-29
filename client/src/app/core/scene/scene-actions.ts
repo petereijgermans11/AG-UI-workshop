@@ -19,6 +19,7 @@ export class SceneActions {
         this.store.patch(
             {
                 selectedPlanet: id,
+                compare: [],
                 palette: [planet.color, planet.accent, MOOD_PALETTES[state.mood][2]],
                 music: {
                     ...state.music,
@@ -46,7 +47,6 @@ export class SceneActions {
     }
 
     setMood(mood: Mood): void {
-        const planet = this.store.selected();
         this.store.patch(
             {
                 mood,
@@ -56,19 +56,16 @@ export class SceneActions {
             },
             `mood → ${mood}`
         );
-        this.bus.emit('ACTIVITY_SNAPSHOT', `ColorPalette · ${planet.nameNl}`, 'violet');
     }
 
     setMode(mode: AppMode): void {
         this.bus.emit('RUN_STARTED', 'mode switch', 'pink');
         this.store.patch({ mode }, `mode → ${mode}`);
         if (mode === 'conductor') {
-            this.bus.emit('TOOL_CALL_START', 'render_solar_a2ui(…)', 'violet');
-            this.bus.emit('LLM', 'conductor thinking', 'violet');
+            this.bus.emit('LLM', 'conductor = stub · nog geen LLM, zelfde regels', 'violet');
             this.store.patch(
                 {
-                    narrator:
-                        'Conductor-modus compositieert een nieuw surface uit de gedeelde scene-state. (LLM volgt in fase 4.)',
+                    narrator: 'Conductor-modus: straks kiest een LLM de surface, alleen uit de catalogus. Nu nog stub.',
                 },
                 'conductor narrate'
             );
@@ -169,6 +166,7 @@ export class SceneActions {
             },
             'palette updated'
         );
+        this.bus.emit('ACTIVITY_SNAPSHOT', 'ColorPalette', 'violet');
     }
 
     setOrbitFlags(flags: { showRings?: boolean; showMoons?: boolean }): void {
@@ -176,6 +174,7 @@ export class SceneActions {
     }
 
     setAttractMode(active: boolean): void {
+        if (this.store.attractMode() === active) return;
         this.store.patch({ attractMode: active }, active ? 'attract mode' : 'user present');
     }
 

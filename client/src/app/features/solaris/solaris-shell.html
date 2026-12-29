@@ -43,6 +43,9 @@
             <button type="button" (click)="actions.toggleConference()" [class.active]="store.conference()">
                 P <span>stage</span>
             </button>
+            <button type="button" (click)="inspectorOpen.set(!inspectorOpen())" [class.active]="inspectorOpen()">
+                I <span>inspector</span>
+            </button>
             <span class="clock">
                 {{ store.timeScale() }}×
                 <small>TIME</small>
@@ -50,7 +53,7 @@
         </div>
     </header>
 
-    <main class="stage">
+    <main class="stage" [class.inspecting]="inspectorOpen()">
         <section class="universe" aria-label="Solaris universe">
             <app-universe-scene />
             <div class="universe-copy">
@@ -68,6 +71,9 @@
             </div>
             <div class="mood-veil" aria-hidden="true"></div>
         </section>
+        @if (inspectorOpen()) {
+            <app-protocol-inspector />
+        }
         <app-a2ui-surface />
     </main>
 

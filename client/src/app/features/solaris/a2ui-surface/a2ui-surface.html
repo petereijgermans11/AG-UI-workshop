@@ -1,9 +1,22 @@
 <aside class="surface" aria-label="A2UI surface">
     <div class="surface-head">
         <span><i class="pulse"></i> A2UI SURFACE</span>
-        <small>{{ agent.transport() === 'copilotkit' ? 'COPILOTKIT' : 'LOCAL' }}</small>
+        <small class="badge" [class.local]="agent.transport() === 'local'">
+            {{ agent.transport() === 'copilotkit' ? 'COPILOTKIT' : 'LOCAL' }}
+        </small>
     </div>
-    <div class="surface-body hologram">
+    <button
+        class="server-button"
+        type="button"
+        [class.down]="agent.serverDown()"
+        [attr.aria-pressed]="agent.serverDown()"
+        (click)="agent.toggleServer()"
+    >
+        {{ agent.serverDown() ? '⏻ Server aan' : '⏻ Server uit' }}
+    </button>
+    <app-catalog-list />
+    <p class="two-way">⇄ A2UI is two-way: agent → UI · UI → scene-state → STATE_DELTA</p>
+    <div class="surface-body hologram" (click)="onWidgetAction($event)" (change)="onWidgetAction($event)">
         <copilot-a2ui-surface [operations]="agent.operations()" [catalog]="catalog" />
     </div>
     <button class="eclipse-button" type="button" (click)="agent.triggerEclipse()">

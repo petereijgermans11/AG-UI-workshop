@@ -1,0 +1,33 @@
+.catalog {
+    padding: 12px 0 10px;
+}
+h3 {
+    margin: 0 0 8px;
+    font: 700 13px ui-monospace, Menlo, monospace;
+    color: #cdb8ff;
+}
+h3 small {
+    color: #77748e;
+    font-weight: 400;
+    font-size: 10px;
+}
+ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+li {
+    padding: 4px 8px;
+    border: 1px dashed #ffffff2b;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #77748e;
+}
+li.used {
+    border: 1px solid #70e0c2;
+    color: #9ff0da;
+    background: #70e0c214;
+}

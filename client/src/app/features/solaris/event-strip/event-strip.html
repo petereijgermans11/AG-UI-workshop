@@ -3,7 +3,7 @@
         <div>
             <h2 id="nervous-system-title">▸ AG-UI NERVOUS SYSTEM</h2>
         </div>
-        <button class="clear-button" type="button" (click)="clearEvents()">CLEAR EVENTS</button>
+        <button class="clear-button" type="button" (click)="bus.clear()">CLEAR EVENTS</button>
     </header>
 
     <ol class="pipeline" aria-label="Van gebruikersinput naar gerenderde interface">
@@ -17,14 +17,14 @@
     <div class="events-heading">
         <span>LIVE · {{ bus.history().length }}</span>
     </div>
-    <div class="event-list" aria-label="AG-UI event stream">
+    <div #list class="event-list" aria-label="AG-UI event stream">
         @for (event of chronologicalEvents(); track event.id) {
             <button
                 type="button"
                 class="event-pill"
                 [class]="event.tone"
-                [class.selected]="selectedEvent()?.id === event.id"
-                [attr.aria-pressed]="selectedEvent()?.id === event.id"
+                [class.selected]="bus.selectedId() === event.id"
+                [attr.aria-pressed]="bus.selectedId() === event.id"
                 (click)="selectEvent(event)"
             >
                 <b>{{ event.type }}</b>
@@ -35,15 +35,4 @@
         }
     </div>
 
-    @if (selectedEvent(); as event) {
-        <article class="event-detail" aria-live="polite">
-            <div class="detail-title">
-                <span class="detail-dot" [class]="'detail-dot ' + event.tone"></span>
-                <strong>{{ event.type }}</strong>
-                <small>{{ event.timestamp | date: 'HH:mm:ss.SSS' }}</small>
-            </div>
-            <p>{{ event.detail }}</p>
-            <pre>{{ payloadFor(event) }}</pre>
-        </article>
-    }
 </section>

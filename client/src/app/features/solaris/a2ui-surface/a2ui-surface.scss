@@ -27,9 +27,39 @@
     box-shadow: 0 0 10px #70e0c2;
     margin-right: 7px;
 }
-.surface-head small {
-    font-size: 9px;
-    color: #625e79;
+.badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #70e0c2;
+    background: #70e0c21f;
+}
+.badge.local {
+    color: #ffc978;
+    background: #ffc97826;
+}
+.server-button {
+    margin-top: 12px;
+    padding: 9px;
+    border: 1px solid #ff8aa955;
+    border-radius: 5px;
+    background: #ff8aa914;
+    color: #ffb3c6;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.server-button.down {
+    border-color: #70e0c277;
+    background: #70e0c21a;
+    color: #9ff0da;
+}
+.two-way {
+    margin: 0 0 6px;
+    font-size: 10px;
+    line-height: 1.5;
+    color: #b9a6ee;
 }
 .surface-body {
     flex: 1;

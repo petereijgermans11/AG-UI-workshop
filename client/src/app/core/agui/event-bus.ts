@@ -4,6 +4,8 @@ import type { AguiEvent, AguiEventTone, AguiEventType } from './event.model';
 @Injectable({ providedIn: 'root' })
 export class AguiEventBus {
     readonly history = signal<AguiEvent[]>([]);
+    /** Event pinned in the strip; the protocol inspector shows it. */
+    readonly selectedId = signal<string | null>(null);
 
     emit(
         type: AguiEventType | string,
@@ -19,11 +21,12 @@ export class AguiEventBus {
             timestamp: Date.now(),
             payload,
         };
-        this.history.update((events) => [event, ...events].slice(0, 12));
+        this.history.update((events) => [event, ...events].slice(0, 24));
         return event;
     }
 
     clear(): void {
         this.history.set([]);
+        this.selectedId.set(null);
     }
 }

@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { AguiEventBus } from '../../core/agui/event-bus';
 import { SolarisAgent } from '../../core/agui/solaris-agent';
 import { SceneStore } from '../../core/scene/scene-store';
 import { SceneActions } from '../../core/scene/scene-actions';
 import { A2uiSurface } from './a2ui-surface/a2ui-surface';
 import { EventStrip } from './event-strip/event-strip';
+import { ProtocolInspector } from './protocol-inspector/protocol-inspector';
 import { MusicEngine } from './music/music-engine';
 import { PromptBar } from './prompt-bar/prompt-bar';
 import { UniverseScene } from './universe/universe-scene';
 
 @Component({
     selector: 'app-solaris-shell',
-    imports: [UniverseScene, A2uiSurface, PromptBar, EventStrip],
+    imports: [UniverseScene, A2uiSurface, PromptBar, EventStrip, ProtocolInspector],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './solaris-shell.html',
     styleUrl: './solaris-shell.scss',
@@ -19,6 +20,7 @@ import { UniverseScene } from './universe/universe-scene';
 export class SolarisShell implements OnInit, OnDestroy {
     readonly store = inject(SceneStore);
     readonly actions = inject(SceneActions);
+    readonly inspectorOpen = signal(true);
     private readonly bus = inject(AguiEventBus);
     private readonly music = inject(MusicEngine);
     private readonly agent = inject(SolarisAgent);
@@ -43,9 +45,10 @@ export class SolarisShell implements OnInit, OnDestroy {
 
     @HostListener('document:keydown', ['$event'])
     onKey(event: KeyboardEvent): void {
-        if (event.key === 'p' || event.key === 'P') {
-            if ((event.target as HTMLElement)?.tagName === 'INPUT') return;
-            this.actions.toggleConference();
+        const key = event.key.toLowerCase();
+        if ((key === 'p' || key === 'i') && (event.target as HTMLElement)?.tagName !== 'INPUT') {
+            if (key === 'p') this.actions.toggleConference();
+            else this.inspectorOpen.update((open) => !open);
         }
         this.bumpIdle();
     }
@@ -59,6 +62,8 @@ export class SolarisShell implements OnInit, OnDestroy {
         this.clearIdle();
         if (this.store.attractMode()) this.actions.setAttractMode(false);
         this.idleTimer = setTimeout(() => {
+            // No autonomous tour on stage: it would break the cause → effect story.
+            if (this.store.conference()) return;
             this.actions.setAttractMode(true);
             this.store.patch({ narrator: 'Attract-modus: autonome tour door het zonnestelsel.' }, 'attract');
             this.tourTimer = setInterval(() => {

@@ -25,9 +25,6 @@ import { UniverseSceneBuilder, type PlanetMesh } from './universe-scene-builder'
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './universe-scene.html',
     styleUrl: './universe-scene.scss',
-    host: {
-        '(window:resize)': 'onResize()',
-    },
 })
 export class UniverseScene implements OnDestroy {
     private readonly store = inject(SceneStore);
@@ -50,6 +47,7 @@ export class UniverseScene implements OnDestroy {
     private explosionParticles?: THREE.Points;
     private textures: THREE.Texture[] = [];
     private raf = 0;
+    private resizeObserver?: ResizeObserver;
     private clock = new THREE.Clock();
     private camTarget = new THREE.Vector3(8, 0, 0);
     private camLook = new THREE.Vector3(8, 0, 0);
@@ -104,6 +102,7 @@ export class UniverseScene implements OnDestroy {
     ngOnDestroy(): void {
         this.disposed = true;
         cancelAnimationFrame(this.raf);
+        this.resizeObserver?.disconnect();
         this.composer?.dispose();
         this.renderer?.dispose();
         for (const texture of this.textures) texture.dispose();
@@ -123,6 +122,8 @@ export class UniverseScene implements OnDestroy {
 
     private init(): void {
         const canvas = this.canvasRef().nativeElement;
+        this.resizeObserver = new ResizeObserver(() => this.onResize());
+        this.resizeObserver.observe(canvas);
         const w = canvas.clientWidth || window.innerWidth;
         const h = canvas.clientHeight || window.innerHeight;
 

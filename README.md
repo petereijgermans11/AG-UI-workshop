@@ -4,14 +4,20 @@ Interactief zonnestelsel voor op het podium: Three.js-universum, glazen A2UI-sur
 
 **Stack:** Angular 22 + Three.js + CopilotKit A2UI-catalogus (client) · Express AG-UI agent (server) · Explorer rules offline · Ollama klaar voor Conductor (fase 4).
 
-## Demo-script (Explorer)
+## Demo-script talk (6 minuten)
 
-1. Klik **Start de ervaring** (audio-unlock)
-2. Klik **Saturnus** → fly-to + PlanetCard + muziek
-3. Prompt: `maak Saturnus dromerig` → mood + grading
-4. Prompt: `ga naar Jupiter` → scène + events
-5. Toets **P** → conference-modus
-6. Prompt of knop: `laat een eclips zien`
+Zaalregels: conference-modus aan (**P**), inspector aan (**I**), server draait. Toon nooit alleen de 3D-scène of alleen JSON. Elke zin hoort bij een live actie: intent → event → surface → wereld.
+
+1. “Dit is geen chatvenster. Dit is een agent die een interface én een wereld bestuurt.” → **Begin**
+2. `ga naar Saturnus` (of klik) → `RUN_STARTED → STATE_SNAPSHOT → ACTIVITY_SNAPSHOT`, camera vliegt, planet-surface verschijnt
+3. Wijs 5 seconden naar A2UI-operaties: “`PlanetCard` met `planetId: saturn`. Geen HTML van het model.” Wijs naar `solaris://catalog`: “alleen deze 6 widgets.”
+4. `vergelijk Mars en Jupiter` → surface-diff: compositie wisselt
+5. `maak het blauw` → `ColorPalette` komt erbij
+6. Mood-knop in het paneel → scène en muziek veranderen: “De surface schrijft terug.” (`STATE_DELTA`, lokaal; de volgende run stuurt de state mee naar de agent)
+7. **Server uit** (gesimuleerd) + zelfde prompt → badge `LOCAL`: “AG-UI mag wegvallen; catalogus en state blijven.” Daarna weer **Server aan**
+8. `laat een eclips zien` → kort showmoment, terug naar de protocolzin
+
+Conductor is nog een stub: toon de RULES/LLM-split en zeg dat eerlijk.
 
 ## Architectuur
 

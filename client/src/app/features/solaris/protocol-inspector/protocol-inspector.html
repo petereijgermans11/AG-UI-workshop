@@ -1,0 +1,47 @@
+<div class="modes" role="group" aria-label="Rules versus LLM">
+    <button type="button" [class.active]="store.mode() === 'explorer'" (click)="actions.setMode('explorer')">
+        <b>⚡ Explorer · RULES</b>
+        <small>Deterministisch: zelfde prompt = zelfde surface</small>
+    </button>
+    <button type="button" [class.active]="store.mode() === 'conductor'" (click)="actions.setMode('conductor')">
+        <b>🧠 Conductor · LLM <em>stub</em></b>
+        <small>LLM kiest surface/tools; catalogus blijft vangrail</small>
+    </button>
+</div>
+
+<section class="chain" aria-live="polite">
+    <h3>1 · INTENT</h3>
+    <p class="intent">{{ agent.intent()?.text ?? 'Nog geen prompt' }}</p>
+    <h3>2 · AG-UI</h3>
+    <p class="trail">{{ trail().join(' → ') || '—' }}</p>
+    <h3>3 · A2UI SURFACE</h3>
+    @if (diff(); as diff) {
+        @if (diff.changed) {
+            <p class="before">{{ diff.before.join(' + ') }}</p>
+            <p class="after">
+                →
+                @for (widget of diff.after; track widget) {
+                    <span [class.added]="diff.added.includes(widget)">{{ widget }}</span>
+                }
+            </p>
+        } @else {
+            <p class="same">Zelfde compositie ({{ diff.after.join(' + ') }}), nieuwe props/data</p>
+        }
+    } @else {
+        <p class="same">{{ agent.widgets().join(' + ') }}</p>
+    }
+</section>
+
+<section class="json">
+    <h3>
+        AG-UI EVENT <b>{{ event()?.type }}</b>
+    </h3>
+    <pre tabindex="0">{{ eventJson() }}</pre>
+</section>
+
+<section class="json a2ui">
+    <h3>
+        A2UI OPERATIES <b>{{ agent.operationsSource() === 'ag-ui' ? 'van agent via AG-UI' : 'lokaal gebouwd' }}</b>
+    </h3>
+    <pre tabindex="0">{{ operationsJson() }}</pre>
+</section>

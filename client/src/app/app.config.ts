@@ -11,6 +11,7 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideCopilotKit({
+            enableInspector: false,
             selfManagedAgents: {
                 default: solarisAgent,
             },

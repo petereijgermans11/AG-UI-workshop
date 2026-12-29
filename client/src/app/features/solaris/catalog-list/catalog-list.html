@@ -1,0 +1,8 @@
+<section class="catalog" aria-label="A2UI catalogus">
+    <h3>{{ catalogId }} <small>{{ widgets.length }} widgets + layout</small></h3>
+    <ul>
+        @for (widget of widgets; track widget) {
+            <li [class.used]="agent.widgets().includes(widget)">{{ widget }}</li>
+        }
+    </ul>
+</section>

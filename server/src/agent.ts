@@ -74,12 +74,11 @@ function resolveIntent(
                 ...prev,
                 surfaceComponents: defaultSurface(prev.selectedPlanet),
             },
-            surface: buildPlanetSurface(prev.selectedPlanet),
+            surface: surfaceFor({ ...prev, surfaceComponents: [] }),
         };
     }
 
     let state: SceneState = { ...prev, music: { ...prev.music } };
-    let surface = buildPlanetSurface(state.selectedPlanet);
 
     if (/eclips|eclipse/i.test(input)) {
         state = {
@@ -103,7 +102,6 @@ function resolveIntent(
             compare: [],
             narrator: `${planet.nameNl} vormt nu de soundtrack.`,
         };
-        surface = buildPlanetSurface(planet.id);
     }
 
     const mood = matchMood(input);
@@ -125,11 +123,16 @@ function resolveIntent(
         state = { ...state, timeScale, music: { ...state.music, tempo: timeScale } };
     }
 
-    if (/blauw|blue/i.test(input)) {
+    const palette = matchPalette(input);
+    if (palette) {
         state = {
             ...state,
-            palette: ['#3a6ea5', '#a5c8ff', '#0a1224'],
-            narrator: 'Palet verschoven naar een oceaansignaal.',
+            palette,
+            surfaceComponents: [
+                ...state.surfaceComponents.filter((c) => c.type !== 'ColorPalette'),
+                { type: 'ColorPalette', props: { colors: palette } },
+            ],
+            narrator: 'Palet verschoven. Het universum luistert mee.',
         };
     }
 
@@ -144,10 +147,9 @@ function resolveIntent(
                 ...defaultSurface(compare[0]),
             ],
         };
-        surface = buildCompareSurface(compare);
     }
 
-    if (!planet && !mood && !compare && !/eclips|eclipse|sneller|faster|trager|slower|blauw|blue/i.test(input)) {
+    if (!planet && !mood && !compare && !palette && !/eclips|eclipse|sneller|faster|trager|slower/i.test(input)) {
         state = {
             ...state,
             narrator:
@@ -155,7 +157,21 @@ function resolveIntent(
         };
     }
 
-    return { state, surface };
+    return { state, surface: surfaceFor(state) };
+}
+
+/** Surface composition is a pure function of state: same state, same widgets. */
+function surfaceFor(state: SceneState): ReturnType<typeof buildPlanetSurface> {
+    const colors = state.surfaceComponents.some((c) => c.type === 'ColorPalette') ? state.palette : undefined;
+    return state.compare.length >= 2
+        ? buildCompareSurface(state.compare, colors)
+        : buildPlanetSurface(state.selectedPlanet, colors);
+}
+
+function matchPalette(input: string): string[] | null {
+    if (/blauw|blue/i.test(input)) return ['#3a6ea5', '#a5c8ff', '#0a1224'];
+    if (/goud|gold|paars|purple/i.test(input)) return ['#c6a879', '#d0b2ff', '#1a1530'];
+    return null;
 }
 
 function matchMood(input: string): Mood | null {

@@ -1,6 +1,6 @@
 :host {
     display: block;
-    min-height: 100vh;
+    height: 100vh;
 }
 
 .gate {
@@ -56,7 +56,9 @@
     --ink: #f2f0ff;
     --muted: #9895b4;
     --line: rgba(255, 255, 255, 0.11);
-    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
     color: var(--ink);
     background: #080817;
     font-family: 'Space Grotesk', Inter, system-ui, sans-serif;
@@ -65,6 +67,7 @@
 
 .topbar {
     height: 74px;
+    flex: 0 0 auto;
     padding: 0 3vw;
     display: flex;
     align-items: center;
@@ -167,13 +170,19 @@ button {
 .stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 365px;
-    min-height: calc(100vh - 184px);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+}
+
+.stage.inspecting {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 520px) 365px;
 }
 
 .universe {
     position: relative;
     overflow: hidden;
-    min-height: 620px;
+    min-height: 0;
     background: #050510;
 }
 
@@ -293,6 +302,14 @@ button {
     color: #f5f3ff;
 }
 
+.solaris-shell .stage.inspecting .universe-copy h1 {
+    font-size: clamp(32px, 3vw, 56px);
+}
+
+.solaris-shell .stage.inspecting .universe-copy p {
+    font-size: 13px;
+}
+
 .solaris-shell.conference .mode-switch b {
     display: none;
 }
@@ -307,8 +324,15 @@ button {
 }
 
 @media (max-width: 900px) {
-    .stage {
+    :host,
+    .solaris-shell {
+        height: auto;
+        min-height: 100vh;
+    }
+    .stage,
+    .stage.inspecting {
         grid-template-columns: 1fr;
+        grid-template-rows: auto;
     }
     .universe {
         min-height: 560px;

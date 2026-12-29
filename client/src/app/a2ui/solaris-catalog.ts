@@ -17,6 +17,8 @@ const definitions = {
     MissionCard: missionCardDefinition,
 } satisfies A2UICatalogDefinitions;
 
+export const SOLARIS_WIDGETS = Object.keys(definitions);
+
 export const solarisCatalog = createAngularCatalog(
     definitions,
     {
